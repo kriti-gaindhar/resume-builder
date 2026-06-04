@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Resume Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+    @media print {
+        .no-print { display: none !important; }
+        body { background: white; padding: 0; }
+        #resume-preview { box-shadow: none; width: 100%; max-width: none; }
+    }
+    .resume-page {
+        min-height: 297mm;
+        background: white;
+        padding: 20mm;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .toolbar-btn { cursor: pointer; padding: 2px 8px; border: 1px solid #ccc; background: #f0f0f0; border-radius: 4px; font-size: 12px; }
+    .toolbar-btn:hover { background: #e0e0e0; }
+</style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <header class="bg-white border-b border-gray-200 p-4 mb-8 sticky top-0 z-10 no-print">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold text-blue-600">Professional Resume Builder</h1>
+            <button onclick="window.print()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm font-semibold transition">
+                Export PDF
+            </button>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto p-4 md:p-8 flex flex-col lg:flex-row gap-8">
+        
+        <div class="flex-1 w-full no-print">
+            <h1 class="text-3xl font-bold mb-6 text-gray-800">Editor</h1>
+            <div id="editor-form" class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-6">
+                <h2 class="text-xl font-semibold mb-4">Personal Details</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="name" placeholder="Full Name" class="p-2 border rounded" oninput="updateResume()">
+                    <input type="email" id="email" placeholder="Email" class="p-2 border rounded" oninput="updateResume()">
+                    <input type="text" id="phone" placeholder="Phone" class="p-2 border rounded" oninput="updateResume()">
+                    <input type="text" id="linkedin" placeholder="LinkedIn" class="p-2 border rounded" oninput="updateResume()">
+                    <input type="text" id="github" placeholder="GitHub" class="p-2 border rounded" oninput="updateResume()">
+                </div>
+                
+                <hr class="my-6">
+                
+                <script>
+                    function wrapText(textareaId, openTag, closeTag) {
+                        const textarea = document.getElementById(textareaId);
+                        const start = textarea.selectionStart;
+                        const end = textarea.selectionEnd;
+                        const text = textarea.value;
+                        const selection = text.substring(start, end);
+                        textarea.value = text.substring(0, start) + openTag + selection + closeTag + text.substring(end);
+                        textarea.focus();
+                        updateResume();
+                    }
+                    function insertBullet(textareaId) {
+                        const textarea = document.getElementById(textareaId);
+                        const start = textarea.selectionStart;
+                        const end = textarea.selectionEnd;
+                        const text = textarea.value;
+                        const bullet = "• ";
+                        textarea.value = text.substring(0, start) + (start > 0 && text[start-1] !== '\n' ? '\n' : '') + bullet + text.substring(end);
+                        textarea.focus();
+                        updateResume();
+                    }
+                </script>
+
+                <div id="sections-config" class="space-y-6">
+                    <!-- Helper to render toolbars -->
+                    <script>
+                        function getToolbar(id) {
+                            return `<div class="flex gap-1 mb-1">
+                                <button type="button" class="toolbar-btn" onclick="wrapText('${id}', '<b>', '</b>')"><b>B</b></button>
+                                <button type="button" class="toolbar-btn" onclick="wrapText('${id}', '<i>', '</i>')"><i>I</i></button>
+                                <button type="button" class="toolbar-btn" onclick="insertBullet('${id}')">• Bullet</button>
+                            </div>`;
+                        }
+                    </script>
+
+                    <!-- Summary -->
+                    <div class="section-config-block" data-id="summary">
+                        <div class="flex items-center gap-3 mb-2">
+                            <input type="checkbox" id="show-summary" checked onchange="updateResume()">
+                            <input type="text" id="title-summary" value="Summary" class="font-bold bg-transparent border-b border-gray-300 w-full" oninput="updateResume()">
+                        </div>
+                        <script>document.write(getToolbar('summary'));</script>
+                        <textarea id="summary" class="w-full p-2 border rounded h-20" placeholder="Briefly describe your professional summary..." oninput="updateResume()"></textarea>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="section-config-block" data-id="education">
+                        <div class="flex items-center gap-3 mb-2">
+                            <input type="checkbox" id="show-education" checked onchange="updateResume()">
+                            <input type="text" id="title-education" value="Education" class="font-bold bg-transparent border-b border-gray-300 w-full" oninput="updateResume()">
+                        </div>
+                        <script>document.write(getToolbar('education'));</script>
+                        <textarea id="education" class="w-full p-2 border rounded h-32" placeholder="College (college name ,course ,from when to when ,CGPA), Intermediate (name , from when to when ,percentage), Matriculation (name ,from when to when , percentage)" oninput="updateResume()"></textarea>
+                    </div>
+
+                    <!-- Projects -->
+                    <!-- <div class="section-config-block" data-id="projects">
+                        <div class="flex items-center gap-3 mb-2">
+                            <input type="checkbox" id="show-projects" checked onchange="updateResume()">
+                            <input type="text" id="title-projects" value="Projects" class="font-bold bg-transparent border-b border-gray-300 w-full" oninput="updateResume()">
+                        </div>
+                        <script>document.write(getToolbar('projects'));</script>
+                        <textarea id="projects" class="w-full p-2 border rounded h-32" placeholder="List your projects (Name, Date, Description)..." oninput="updateResume()"></textarea>
+                    </div> -->
+                   
+                <div class="section-config-block" data-id="projects">
+                    <div class="flex items-center gap-3 mb-2">
+                        <input type="checkbox" id="show-projects" checked onchange="updateResume()">
+                        <input type="text" id="title-projects" value="PROJECTS" class="font-bold bg-transparent border-b border-gray-300 w-full" oninput="updateResume()">
+                    </div>
+                    <div id="projects-editor" class="space-y-4"></div>
+                    <button type="button" onclick="addProjectEditor()" class="mt-2 text-sm text-blue-600 hover:underline">+ Add Project</button>
+                </div>
+
+                    <!-- Skills -->
+                    <div class="section-config-block" data-id="skills">
+                        <div class="flex items-center gap-3 mb-2">
+                            <input type="checkbox" id="show-skills" checked onchange="updateResume()">
+                            <input type="text" id="title-skills" value="Skills" class="font-bold bg-transparent border-b border-gray-300 w-full" oninput="updateResume()">
+                        </div>
+                        <input type="text" id="skills" placeholder="Skills (e.g., C++, Python, HTML...)" class="w-full p-2 border rounded" oninput="updateResume()">
+                    </div>
+
+                    <!-- Certs -->
+                    <div class="section-config-block" data-id="certs">
+                        <div class="flex items-center gap-3 mb-2">
+                            <input type="checkbox" id="show-certs" checked onchange="updateResume()">
+                            <input type="text" id="title-certs" value="Certifications & Training" class="font-bold bg-transparent border-b border-gray-300 w-full" oninput="updateResume()">
+                        </div>
+                        <script>document.write(getToolbar('certs'));</script>
+                        <textarea id="certs" class="w-full p-2 border rounded h-20" placeholder="List your certifications..." oninput="updateResume()"></textarea>
+                    </div>
+
+                    <!-- Achievements -->
+                    <div class="section-config-block" data-id="achievements">
+                        <div class="flex items-center gap-3 mb-2">
+                            <input type="checkbox" id="show-achievements" checked onchange="updateResume()">
+                            <input type="text" id="title-achievements" value="Achievements" class="font-bold bg-transparent border-b border-gray-300 w-full" oninput="updateResume()">
+                        </div>
+                        <script>document.write(getToolbar('achievements'));</script>
+                        <textarea id="achievements" class="w-full p-2 border rounded h-20" placeholder="List your achievements..." oninput="updateResume()"></textarea>
+                    </div>
+
+                    <!-- References -->
+                    <div class="section-config-block" data-id="references">
+                        <div class="flex items-center gap-3 mb-2">
+                            <input type="checkbox" id="show-references" checked onchange="updateResume()">
+                            <input type="text" id="title-references" value="References" class="font-bold bg-transparent border-b border-gray-300 w-full" oninput="updateResume()">
+                        </div>
+                        <script>document.write(getToolbar('references'));</script>
+                        <textarea id="references" class="w-full p-2 border rounded h-20" placeholder="List your references..." oninput="updateResume()"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 w-full">
+            <div id="resume-preview" class="resume-page mx-auto w-full max-w-[210mm] flex flex-col justify-between">
+                <div>
+                    <header class="text-center border-b-2 border-gray-800 pb-4">
+                        <h1 id="prev-name" class="text-3xl font-bold text-gray-900">Name</h1>
+                        <div class="text-gray-600 mt-2 flex flex-wrap justify-center gap-4 text-sm">
+                            <span id="prev-email" class="flex items-center gap-1"></span>
+                            <span id="prev-phone" class="flex items-center gap-1"></span>
+                            <span id="prev-linkedin" class="flex items-center gap-1"></span>
+                            <span id="prev-github" class="flex items-center gap-1"></span>
+                        </div>
+                    </header>
+
+                    <div id="resume-content" class="mt-6 space-y-6">
+                        <!-- Sections will be injected here -->
+                    </div>
+                </div>
+                
+                <footer class="mt-8 pt-4 border-t text-center text-gray-500 text-xs">
+                    Generated with Professional Resume Builder
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center p-6 border-t mt-12 bg-white no-print">
+        <div class="text-gray-500 text-sm space-x-4">
+            <span>&copy; Professional Resume Builder</span>
+            <a href="#" class="hover:text-blue-600">Privacy Policy</a>
+            <span>Created by Kriti Gaindhar</span>
+        </div>
+    </footer>
+
+  <script>
+        function addProjectEditor() {
+            const container = document.getElementById('projects-editor');
+            const div = document.createElement('div');
+            div.className = 'project-entry border p-3 rounded bg-gray-50 relative mb-4';
+            div.innerHTML = `
+                <button type="button" onclick="this.parentElement.remove(); updateResume()" class="absolute top-2 right-2 text-red-500 text-xs font-bold">Remove</button>
+                <input type="text" placeholder="Project Name" class="proj-name w-full p-1 border rounded mb-1" oninput="updateResume()">
+                <input type="text" placeholder="Date" class="proj-date w-full p-1 border rounded mb-1" oninput="updateResume()">
+                <textarea placeholder="Description" class="proj-desc w-full p-1 border rounded" oninput="updateResume()"></textarea>
+            `;
+            container.appendChild(div);
+            updateResume();
+        }
+
+        function formatText(command, id) {
+            const textarea = document.getElementById(id);
+            if (!textarea) return;
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            let wrap = '';
+            
+            if (command === 'bold') wrap = '**';
+            else if (command === 'italic') wrap = '*';
+            else if (command === 'bullet') wrap = '• ';
+            
+            const selectedText = text.substring(start, end);
+            const replacement = command === 'bullet' ? `\n${wrap}${selectedText}` : `${wrap}${selectedText}${wrap}`;
+            
+            textarea.value = text.substring(0, start) + replacement + text.substring(end);
+            updateResume();
+        }
+
+        function updateResume() {
+            const container = document.getElementById('resume-preview');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            const sections = ['summary', 'education', 'projects', 'skills', 'certifications', 'achievements', 'references'];
+            
+            sections.forEach(id => {
+                const showBox = document.getElementById(`show-${id}`);
+                const titleInput = document.getElementById(`title-${id}`);
+                
+                if (!showBox || !showBox.checked) return;
+                
+                const title = titleInput ? titleInput.value : id.toUpperCase();
+                
+                const sectionDiv = document.createElement('section');
+                sectionDiv.className = 'mb-6';
+                sectionDiv.innerHTML = `<h2 class="text-lg font-bold uppercase text-gray-800 border-b border-gray-300 mb-2">${title}</h2>`;
+                
+                if (id === 'projects') {
+                    const entries = document.querySelectorAll('.project-entry');
+                    const grid = document.createElement('div');
+                    grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+                    entries.forEach(e => {
+                        const name = e.querySelector('.proj-name')?.value || '';
+                        const date = e.querySelector('.proj-date')?.value || '';
+                        const desc = e.querySelector('.proj-desc')?.value || '';
+                        if(name || desc) {
+                            grid.innerHTML += `<div class="border p-3 rounded bg-white">
+                                <h3 class="font-bold text-gray-800">${name}</h3>
+                                <p class="text-xs text-gray-500 mb-2">${date}</p>
+                                <p class="text-gray-700 text-sm whitespace-pre-line">${desc}</p>
+                            </div>`;
+                        }
+                    });
+                    if (entries.length > 0) sectionDiv.appendChild(grid);
+                } else {
+                    const textarea = document.getElementById(id);
+                    if (textarea && textarea.value) {
+                        const value = textarea.value;
+                        const formattedValue = value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                                                 .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
+                                                 .replace(/\*(.*?)\*/g, "<i>$1</i>")
+                                                 .replace(/•/g, "<br>• ");
+                        sectionDiv.innerHTML += `<div class="text-gray-700 text-sm whitespace-pre-line">${formattedValue}</div>`;
+                    }
+                }
+                
+                if (sectionDiv.children.length > 1) {
+                    container.appendChild(sectionDiv);
+                }
+            });
+        }
+
+        window.onload = updateResume;
+    </script>
+</html>
